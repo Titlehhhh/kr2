@@ -4,203 +4,233 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1113">
-<title>КР2 · Глава 5</title>
+<title>Контрольная №2. Глава 5</title>
 <style>
   :root{
-    --bg:#0f1113; --card:#181b1f; --card2:#1f2328; --line:#2c3238;
+    --bg:#0f1113; --card:#181b1f; --card2:#1f2328; --line:#2c3238; --line2:#3a424a;
     --text:#e9ecef; --muted:#9aa3ad; --green:#3ddc74; --red:#ff5a5f; --amber:#ffc84a;
     --accent:#f2f2f2;
+    --pad:16px; --r:16px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{color-scheme:dark; -webkit-text-size-adjust:100%; text-size-adjust:100%}
   html,body{margin:0;padding:0}
-  html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
   body{
     background:var(--bg); color:var(--text);
-    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;
   }
-  .app{max-width:760px;margin:0 auto;padding:12px 14px calc(88px + env(safe-area-inset-bottom))}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .app{max-width:760px;margin:0 auto;padding:16px var(--pad) 24px}
+  body[data-screen="quiz"] .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
   /* ---------- шапка ---------- */
-  .head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
-  .head h1{font-size:16.5px;line-height:1.3;margin:0;font-weight:700}
-  .head .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
-  .badge{
-    flex:0 0 auto;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
-    border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:var(--card);
-  }
+  .head{margin:0 0 16px}
+  .head h1{margin:0;font-size:17px;line-height:1.3;font-weight:600}
+  .head .sub{margin:2px 0 0;font-size:13px;color:var(--muted)}
 
-  /* ---------- фильтры ---------- */
-  .filters{
-    display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin:0 -16px 8px;padding-left:16px;padding-right:16px;
-    scrollbar-width:none;
-  }
-  .filters::-webkit-scrollbar{display:none}
+  /* ---------- темы ---------- */
+  .filters{display:none;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+  body[data-screen="start"] .filters,
+  body[data-screen="result"] .filters{display:flex}
   .fbtn{
-    flex:0 0 auto;font:inherit;font-size:12.5px;padding:7px 12px;border-radius:999px;cursor:pointer;
-    border:1px solid var(--line);background:var(--card);color:var(--muted);
-    transition:border-color .15s,color .15s,background .15s;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;
+    border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);
+    font-size:13px;white-space:nowrap;
+    transition:border-color .15s,color .15s,background-color .15s;
   }
-  .fbtn.active{border-color:var(--accent);color:#0d0f11;background:var(--accent);font-weight:600}
-  .fbtn .cnt{opacity:.6;font-weight:400;margin-left:4px}
+  .fbtn:hover{color:var(--text);border-color:var(--line2)}
+  .fbtn.active{border-color:var(--accent);background:var(--accent);color:#0d0f11;font-weight:500}
+  .fbtn .cnt{font-size:12px;font-variant-numeric:tabular-nums;opacity:.65}
+  .fbtn.active .cnt{opacity:.7}
 
-  /* ---------- HUD ---------- */
-  .hud{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);margin:6px 0 12px}
-  .hud .bar{flex:1;height:4px;background:var(--card2);border-radius:999px;overflow:hidden}
-  .hud .bar > i{display:block;height:100%;width:0;background:var(--green);transition:width .25s}
+  /* ---------- старт ---------- */
+  .start-note{margin:0 0 12px;font-size:13px;color:var(--muted)}
 
   /* ---------- карточка вопроса ---------- */
-  .qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
-  .topic{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin:0 0 6px}
-  .qtext{font-size:16.5px;line-height:1.42;font-weight:600;margin:0 0 13px;overflow-wrap:anywhere}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .qmeta{margin:0 0 10px;font-size:12px;color:var(--muted)}
+  .qtext{margin:0 0 16px;font-size:17px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
 
+  .opts{display:grid;gap:8px}
   label.opt{
-    display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:11px;cursor:pointer;
-    border:1px solid transparent;background:var(--card2);margin-bottom:7px;min-height:42px;
-    transition:border-color .15s,background .15s;
+    display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:12px 14px;border-radius:12px;
+    border:1px solid transparent;background:var(--card2);cursor:pointer;
+    transition:border-color .15s,background-color .15s;
   }
-  label.opt:active{background:#262b31}
+  label.opt:hover{border-color:var(--line2)}
   label.opt input{position:absolute;opacity:0;pointer-events:none}
   .dot{
-    flex:0 0 19px;width:19px;height:19px;border-radius:50%;border:2px solid #59616b;margin-top:1px;
-    position:relative;transition:border-color .15s;
+    flex:0 0 18px;width:18px;height:18px;margin-top:2px;border-radius:50%;
+    border:2px solid #5b636d;position:relative;
+    transition:border-color .15s;
   }
   label.opt input:checked + .dot{border-color:var(--accent)}
   label.opt input:checked + .dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
-  label.opt.sel{border-color:#4a525b;background:#22262b}
-  .txt{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14.5px;line-height:1.45}
-  .mark{font-size:12px;font-weight:700;white-space:nowrap;align-self:center}
-  .locked label.opt{cursor:default}
-  .opt-ok{background:rgba(61,220,116,.10)!important;border-color:rgba(61,220,116,.55)!important}
-  .opt-ok .dot{border-color:var(--green)!important}
-  .opt-ok .dot::after{background:var(--green)!important}
-  .opt-ok .mark{color:var(--green)}
-  .opt-bad{background:rgba(255,90,95,.10)!important;border-color:rgba(255,90,95,.55)!important}
-  .opt-bad .dot{border-color:var(--red)!important}
-  .opt-bad .dot::after{background:var(--red)!important}
-  .opt-bad .mark{color:var(--red)}
+  label.opt.sel{border-color:var(--line2);background:#24282e}
+  .txt{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
+  .qcard.locked label.opt{cursor:default}
+  .qcard.locked label.opt:hover{border-color:transparent}
+  .qcard.locked label.opt.sel:hover{border-color:var(--line2)}
 
-  .fb{display:none;margin-top:11px;padding:13px 14px;border-radius:12px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
-  .fb.show{display:block}
-  .fb .verdict{font-weight:700;margin-bottom:6px;display:block}
-  .fb.ok{background:rgba(61,220,116,.07);border:1px solid rgba(61,220,116,.25)}
-  .fb.ok .verdict{color:var(--green)}
-  .fb.bad{background:rgba(255,90,95,.07);border:1px solid rgba(255,90,95,.25)}
-  .fb.bad .verdict{color:var(--red)}
-  .fb ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
-  .fb li{margin-bottom:5px}
-
-  button{font-family:inherit;cursor:pointer;border:none;transition:transform .07s,background .15s,opacity .15s}
-  button:active{transform:scale(.99)}
-  .primary{background:var(--accent);color:#0d0f11;border-radius:999px;padding:14px 18px;font-size:15.5px;font-weight:600}
-  .primary:disabled{opacity:.35;cursor:default}
-  .ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:14px 18px;font-size:15px}
-  .cta{margin-top:12px}
-  .cta .primary{width:100%}
+  /* ---------- кнопки ---------- */
+  .primary{
+    display:flex;align-items:center;justify-content:center;width:100%;height:48px;padding:0 20px;
+    border-radius:999px;background:var(--accent);color:#0d0f11;font-size:15px;font-weight:600;
+    transition:background-color .15s,opacity .15s,transform .07s;
+  }
+  .primary:disabled{background:#25292e;color:#7c848d;cursor:default}
+  .primary:active:not(:disabled){transform:scale(.98)}
+  .ghost{
+    display:flex;align-items:center;justify-content:center;width:100%;height:48px;padding:0 20px;
+    border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:15px;
+    transition:border-color .15s;
+  }
+  .ghost:hover{border-color:var(--line2)}
 
   /* ---------- нижняя панель ---------- */
   .bottom{
-    position:fixed;left:0;right:0;bottom:0;z-index:20;
-    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-    background:rgba(15,17,19,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+    position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;background:var(--bg);
+    border-top:1px solid var(--line);
+    padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));
   }
-  .bottom-in{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}
+  body[data-screen="quiz"] .bottom{display:block}
+  .bottom-in{max-width:760px;margin:0 auto;display:flex;gap:8px}
   .nav-back{
-    width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:var(--card2);color:var(--text);
-    border:1px solid var(--line);font-size:18px;line-height:1;
+    flex:0 0 48px;display:flex;align-items:center;justify-content:center;height:48px;
+    border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:17px;line-height:1;
+    transition:border-color .15s,opacity .15s;
   }
+  .nav-back:hover:not(:disabled){border-color:var(--line2)}
+  .nav-back:disabled{opacity:.35;cursor:default}
   .nav-grid{
-    flex:1;height:48px;border-radius:999px;background:var(--card2);color:var(--text);
-    border:1px solid var(--line);font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px
+    flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:48px;
+    border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;
+    transition:border-color .15s;
   }
-  .nav-grid b{font-weight:600}
+  .nav-grid:hover{border-color:var(--line2)}
+  .nav-grid b{font-weight:600;font-variant-numeric:tabular-nums}
   .nav-next{
-    flex:1.15;height:48px;border-radius:999px;background:var(--accent);color:#0d0f11;font-size:15px;font-weight:600;
+    flex:1;display:flex;align-items:center;justify-content:center;height:48px;padding:0 16px;
+    border-radius:999px;background:var(--accent);color:#0d0f11;font-size:14.5px;font-weight:600;
+    transition:opacity .15s,transform .07s;
   }
-  .nav-next:disabled{opacity:.35}
+  .nav-next:disabled{background:#25292e;color:#7c848d;cursor:default}
+  .nav-next:active:not(:disabled){transform:scale(.98)}
 
   /* ---------- лист вопросов ---------- */
-  .sheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center}
-  .sheet.open{display:flex}
-  .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.74)}
+  .sheet{position:fixed;inset:0;z-index:40;display:none}
+  .sheet.open{display:flex;align-items:flex-start;justify-content:center}
+  .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.72)}
   .sheet-in{
-    position:relative;background:var(--card);width:100%;max-width:760px;height:100%;max-height:100%;overflow:auto;
-    border-radius:0;border:1px solid var(--line);padding:0 16px calc(26px + env(safe-area-inset-bottom));
-    animation:up .18s ease-out;
+    position:relative;background:var(--card);width:100%;max-width:760px;height:100%;
+    overflow:auto;overscroll-behavior:contain;
+    padding:0 var(--pad) calc(24px + env(safe-area-inset-bottom));
   }
-  @keyframes up{from{transform:translateY(12px)}to{transform:none}}
-  .sheet-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;background:var(--card);padding:14px 0 8px;margin-bottom:0}
-  .sheet-head b{font-size:16px}
-  .sheet-close{background:var(--card2);border:1px solid var(--line);color:var(--text);width:36px;height:36px;border-radius:50%;font-size:16px}
-  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--muted);position:sticky;top:50px;z-index:2;background:var(--card);padding:2px 0 10px;margin-bottom:4px}
-  .legend span{display:flex;align-items:center;gap:5px}
-  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px;padding-bottom:4px}
+  .sheet-head{
+    position:sticky;top:0;z-index:2;background:var(--card);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 0 10px;margin:0;
+  }
+  .sheet-head b{font-size:16px;font-weight:600}
+  .sheet-close{
+    display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;
+    border:1px solid var(--line);background:var(--card2);font-size:15px;
+  }
+  .legend{
+    position:sticky;top:60px;z-index:2;background:var(--card);
+    display:flex;flex-wrap:wrap;gap:16px;padding:0 0 12px;font-size:12px;color:var(--muted);
+  }
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
+  .legend .sw-ans{background:#4a5561;border-color:#6b7784}
+  .legend .sw-empty{background:transparent}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px}
   .gcell{
-    height:40px;border-radius:10px;background:var(--card2);border:1px solid var(--line);
-    color:var(--text);font-size:13px;font-weight:600;
+    height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;
+    color:var(--muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;
+    transition:border-color .15s,background-color .15s,color .15s;
   }
-  .gcell.ok{background:rgba(61,220,116,.16);border-color:rgba(61,220,116,.5);color:var(--green)}
-  .gcell.bad{background:rgba(255,90,95,.16);border-color:rgba(255,90,95,.5);color:var(--red)}
-  .gcell.cur{outline:2px solid var(--accent);outline-offset:1px}
+  .gcell:hover{border-color:var(--line2);color:var(--text)}
+  .gcell.answered{background:#4a5561;border-color:#6b7784;color:var(--text)}
+  .gcell.cur{outline:2px solid var(--accent);outline-offset:2px}
+  .sheet-end{margin-top:20px}
 
   /* ---------- итог ---------- */
-  .summary{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 18px;text-align:center}
-  .summary .big{font-size:34px;font-weight:800;line-height:1.1;color:var(--green)}
+  .summary{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px 20px}
+  .summary .big{margin:0;font-size:34px;line-height:1.1;font-weight:600;color:var(--green)}
   .summary.mid .big{color:var(--amber)}
   .summary.low .big{color:var(--red)}
-  .summary .of{font-size:13px;color:var(--muted);margin-top:4px}
-  .breakdown{font-size:12.5px;color:var(--muted);margin:16px 0;display:grid;gap:3px;overflow-wrap:anywhere}
-  .verdict{font-size:14px;color:var(--text);margin:0 0 18px;line-height:1.5}
-  .summary .primary,.summary .ghost{width:100%;margin-top:10px}
-  .hidden{display:none!important}
+  .summary .of{margin:4px 0 0;font-size:13px;color:var(--muted)}
+  .breakdown{margin:20px 0 0;display:grid;gap:6px;font-size:13px;max-width:480px}
+  .breakdown div{display:flex;justify-content:space-between;gap:12px}
+  .breakdown b{font-weight:600;font-variant-numeric:tabular-nums}
+  .bd-ok{color:var(--green)}
+  .bd-mid{color:var(--amber)}
+  .bd-low{color:var(--red)}
+  .verdict{margin:16px 0 0;font-size:14px;line-height:1.5}
+  .summary-actions{display:grid;gap:8px;margin-top:20px}
 
+  /* ---------- разбор ---------- */
+  .review{margin-top:24px}
+  .review-title{margin:0 0 4px;font-size:16px;font-weight:600}
+  .review-list{margin:0;padding:0;list-style:none}
+  .rev-item{padding:14px 0;border-top:1px solid var(--line)}
+  .rev-item:first-child{border-top:none;padding-top:8px}
+  .rev-row{display:flex;gap:10px;align-items:baseline}
+  .rev-num{flex:0 0 auto;min-width:20px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .rev-q{flex:1;margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+  .rev-mark{flex:0 0 auto;font-size:12px;font-weight:600}
+  .rev-item.ok .rev-mark{color:var(--green)}
+  .rev-item.bad .rev-mark{color:var(--red)}
+  .rev-item.ok .rev-q{color:var(--muted)}
+  .rev-detail{margin:8px 0 0 30px}
+  .rev-ans{margin:0;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
+  .rev-ans + .rev-ans{margin-top:2px}
+  .rev-ans .wrong{color:var(--red)}
+  .rev-ans .right{color:var(--green)}
+  .rev-why{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
 
-  @media (max-width:699px){
-    .filters{
-      mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);
-      -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);
-    }
-  }  @media (min-width:700px){
-    .app{padding-top:28px}
+  @media (min-width:700px){
+    .app{padding-top:32px}
+    .head{margin-bottom:24px}
     .head h1{font-size:20px}
-    .filters{flex-wrap:wrap;overflow:visible;margin:0 0 8px;padding:0;mask-image:none;-webkit-mask-image:none}
+    .head .sub{font-size:14px}
     .qcard{padding:24px}
     .qtext{font-size:19px}
     .txt{font-size:15.5px}
-    .sheet{align-items:center}
-    .sheet-in{height:auto;border-radius:20px;max-height:80vh;padding:16px 16px 20px}
+    .start .primary{max-width:280px}
+    .summary-actions{grid-template-columns:1fr 1fr;max-width:480px}
+    .sheet.open{align-items:center;padding:24px}
+    .sheet-in{
+      height:auto;max-height:80vh;border:1px solid var(--line);border-radius:20px;
+      padding:0 20px 20px;
+    }
   }
 </style>
 </head>
-<body>
+<body data-screen="start">
 <div class="app">
 
-  <div class="head">
-    <div>
-      <h1>Глава 5 · познание себя и других</h1>
-      <div class="sub">Контрольная №2 · подготовка</div>
-    </div>
-    <span class="badge">кр2</span>
-  </div>
+  <header class="head">
+    <h1>Контрольная №2</h1>
+    <p class="sub">Глава 5. Познание себя и других</p>
+  </header>
 
   <div class="filters" id="filters"></div>
 
-  <div class="hud">
-    <span id="hudText">Вопрос 1 / 82</span>
-    <div class="bar"><i id="hudBar"></i></div>
-  </div>
-
-  <div id="view"></div>
+  <main id="view"></main>
 </div>
 
-<div class="bottom">
+<nav class="bottom">
   <div class="bottom-in">
     <button type="button" class="nav-back" id="prevBtn" aria-label="Назад">←</button>
     <button type="button" class="nav-grid" id="gridBtn">Вопросы <b id="gridCount">0/82</b></button>
-    <button type="button" class="nav-next" id="nextBtn">Далее →</button>
+    <button type="button" class="nav-next" id="nextBtn">Далее</button>
   </div>
-</div>
+</nav>
 
 <div class="sheet" id="sheet">
   <div class="backdrop" id="backdrop"></div>
@@ -210,11 +240,11 @@
       <button type="button" class="sheet-close" id="sheetClose" aria-label="Закрыть">✕</button>
     </div>
     <div class="legend">
-      <span><i style="background:rgba(61,220,116,.5)"></i>верно</span>
-      <span><i style="background:rgba(255,90,95,.5)"></i>ошибка</span>
-      <span><i style="background:#2c3238"></i>без ответа</span>
+      <span><i class="sw-ans"></i>отвечено</span>
+      <span><i class="sw-empty"></i>без ответа</span>
     </div>
     <div class="grid" id="grid"></div>
+    <button type="button" class="ghost sheet-end" id="sheetFinish">Завершить тест</button>
   </div>
 </div>
 
@@ -1359,36 +1389,37 @@ const QUESTIONS = [
 }
 ];
 /* ============================ ЛОГИКА ============================ */
+const KEY = "kr2_v1";
+
 const BLOCKS = [
-  {id:"all", label:"Все"},
-  {id:"self", label:"1. Самопознание"},
-  {id:"feedback", label:"2. Обратная связь"},
-  {id:"comm", label:"3. Общение"},
-  {id:"exist", label:"4. Одиночество"},
-  {id:"meeting", label:"5. Встреча"},
-  {id:"solitude", label:"6. Уединение"}
+  {id:"all", label:"Все темы"},
+  {id:"self", label:"Самопознание"},
+  {id:"feedback", label:"Обратная связь"},
+  {id:"comm", label:"Общение"},
+  {id:"exist", label:"Одиночество"},
+  {id:"meeting", label:"Встреча"},
+  {id:"solitude", label:"Уединение"}
 ];
 
 const viewEl = document.getElementById("view");
 const filtersEl = document.getElementById("filters");
-const hudText = document.getElementById("hudText");
-const hudBar = document.getElementById("hudBar");
 const gridCount = document.getElementById("gridCount");
 const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
 const gridBtn = document.getElementById("gridBtn");
 const sheet = document.getElementById("sheet");
 const gridEl = document.getElementById("grid");
+const sheetFinish = document.getElementById("sheetFinish");
 
 const state = {
+  screen: "start",
   block: "all",
   visible: [],
   pos: 0,
   order: {},
   answers: {},
-  checked: {},
-  finished: false,
-  wrong: []
+  locked: {},
+  finished: false
 };
 
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -1397,10 +1428,9 @@ function countByBlock(id){
   return id === "all" ? QUESTIONS.length : QUESTIONS.filter(q => q.block === id).length;
 }
 
-function buildFilters(){
-  filtersEl.innerHTML = BLOCKS.map(b =>
-    `<button type="button" class="fbtn${b.id === state.block ? " active" : ""}" data-block="${b.id}">${b.label}<span class="cnt">${countByBlock(b.id)}</span></button>`
-  ).join("");
+function qsFor(block){
+  if (block === "all") return QUESTIONS.map((_, i) => i);
+  return QUESTIONS.map((q, i) => q.block === block ? i : -1).filter(i => i >= 0);
 }
 
 function shuffle(a){
@@ -1411,179 +1441,305 @@ function shuffle(a){
   return a;
 }
 
-function startRound(){
-  state.visible = state.block === "all"
-    ? QUESTIONS.map((_, i) => i)
-    : QUESTIONS.map((q, i) => q.block === state.block ? i : -1).filter(i => i >= 0);
-  state.pos = 0;
-  state.order = {};
-  state.answers = {};
-  state.checked = {};
-  state.finished = false;
-  state.wrong = [];
-  state.visible.forEach(qi => {
-    state.order[qi] = shuffle(QUESTIONS[qi].options.map((text, oi) => ({text, oi})));
+function makeOrder(list){
+  const o = {};
+  list.forEach(qi => {
+    o[qi] = shuffle(QUESTIONS[qi].options.map((text, oi) => ({text, oi})));
   });
-  buildFilters();
-  render();
+  return o;
 }
 
-function updateHud(){
+/* ---------- сохранение ---------- */
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify({
+      v: 1,
+      screen: state.screen,
+      finished: state.screen === "result",
+      block: state.block,
+      pos: state.pos,
+      answers: state.answers,
+      locked: state.locked,
+      order: state.order
+    }));
+  }catch(e){}
+}
+
+function clearSaved(){
+  try{ localStorage.removeItem(KEY); }catch(e){}
+}
+
+function restore(){
+  let d = null;
+  try{ d = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){ return false; }
+  if (!d || d.v !== 1) return false;
+  if (d.screen !== "start" && d.screen !== "quiz" && d.screen !== "result") return false;
+  if (!BLOCKS.some(b => b.id === d.block)) return false;
+  const list = qsFor(d.block);
+  const order = d.order || {};
+  for (let k = 0; k < list.length; k++){
+    const o = order[list[k]];
+    if (!Array.isArray(o) || o.length !== 4) return false;
+    const ois = o.map(x => x && x.oi).sort().join("");
+    if (ois !== "0123") return false;
+    if (!o.every(x => typeof x.text === "string")) return false;
+  }
+  state.screen = d.screen;
+  state.block = d.block;
+  state.visible = list;
+  state.order = order;
+  state.answers = (d.answers && typeof d.answers === "object") ? d.answers : {};
+  state.locked = (d.locked && typeof d.locked === "object") ? d.locked : {};
+  state.pos = Math.min(Math.max(0, Number(d.pos) || 0), Math.max(0, list.length - 1));
+  state.finished = state.screen === "result";
+  return true;
+}
+
+/* ---------- экраны ---------- */
+function buildFilters(){
+  filtersEl.innerHTML = BLOCKS.map(b =>
+    `<button type="button" class="fbtn${b.id === state.block ? " active" : ""}" data-block="${b.id}" aria-pressed="${b.id === state.block}">${b.label}<span class="cnt">${countByBlock(b.id)}</span></button>`
+  ).join("");
+}
+
+function updateNav(){
   const total = state.visible.length;
-  const pos = Math.min(state.pos + 1, total);
-  hudText.textContent = state.finished ? "Результат" : `Вопрос ${pos} / ${total}`;
-  const answered = Object.keys(state.checked).length;
-  hudBar.style.width = total ? (answered / total * 100) + "%" : "0%";
-  const curQi = state.visible[state.pos];
+  const answered = state.visible.filter(qi => state.answers[qi] !== undefined).length;
   gridCount.textContent = `${answered}/${total}`;
-  prevBtn.disabled = state.finished || state.pos === 0;
-  nextBtn.textContent = state.finished
-    ? "Заново"
-    : (state.pos === total - 1 ? "Результат" : (state.checked[curQi] ? "Далее →" : "Далее →"));
+  const qi = state.visible[state.pos];
+  const chosen = qi !== undefined && state.answers[qi] !== undefined;
+  nextBtn.disabled = state.screen !== "quiz" || !chosen;
+  nextBtn.textContent = (state.screen === "quiz" && state.pos === total - 1) ? "Завершить" : "Далее";
+  prevBtn.disabled = state.screen !== "quiz" || state.pos === 0;
 }
 
 function render(){
-  if (state.finished){ renderSummary(); updateHud(); return; }
+  document.body.dataset.screen = state.screen;
+  if (state.screen === "quiz") renderQuiz();
+  else if (state.screen === "result") renderResult();
+  else renderStart();
+  updateNav();
+}
 
+function renderStart(){
+  viewEl.innerHTML = `
+    <section class="start">
+      <p class="start-note">Ответы проверяются в конце.</p>
+      <button type="button" class="primary" id="startBtn">Начать</button>
+    </section>`;
+}
+
+function renderQuiz(){
   const qi = state.visible[state.pos];
   const item = QUESTIONS[qi];
-  const opts = state.order[qi];
   const chosen = state.answers[qi];
-  const isChecked = !!state.checked[qi];
+  const locked = !!state.locked[qi];
 
-  const optsHtml = opts.map(o => {
+  const optsHtml = state.order[qi].map(o => {
     const cls = ["opt"];
-    if (!isChecked && chosen === o.oi) cls.push("sel");
-    if (isChecked && o.oi === item.correct) cls.push("opt-ok");
-    else if (isChecked && o.oi === chosen) cls.push("opt-bad");
-    const mark = isChecked
-      ? (o.oi === item.correct ? "верно" : (o.oi === chosen ? "ваш ответ" : ""))
-      : "";
+    if (chosen === o.oi) cls.push("sel");
     return `<label class="${cls.join(" ")}" data-oi="${o.oi}">
-      <input type="radio" name="opt" value="${o.oi}" ${chosen === o.oi ? "checked" : ""} ${isChecked ? "disabled" : ""}>
+      <input type="radio" name="opt" value="${o.oi}" ${chosen === o.oi ? "checked" : ""} ${locked ? "disabled" : ""}>
       <span class="dot"></span>
       <span class="txt">${esc(o.text)}</span>
-      <span class="mark">${mark}</span>
     </label>`;
   }).join("");
 
-  let fb = "";
-  if (isChecked){
-    const ok = chosen === item.correct;
-    const why = item.why && item.why.length
-      ? `<ul>${item.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "";
-    const head = ok
-      ? `<span class="verdict">Верно</span>`
-      : `<span class="verdict">Неверно. Правильный ответ: ${esc(item.options[item.correct])}</span>`;
-    fb = `<div class="fb show ${ok ? "ok" : "bad"}">${head}${esc(item.explain || "")}${why}</div>`;
-  }
-
-  const cta = isChecked
-    ? `<button type="button" class="primary" id="goNext">${state.pos === state.visible.length - 1 ? "Показать результат" : "Далее →"}</button>`
-    : `<button type="button" class="primary" id="answerBtn" ${chosen === undefined ? "disabled" : ""}>Ответить</button>`;
-
   viewEl.innerHTML = `
-    <section class="qcard${isChecked ? " locked" : ""}" data-qi="${qi}">
-      <p class="topic">${esc(item.topic)}</p>
+    <section class="qcard${locked ? " locked" : ""}" data-qi="${qi}">
+      <p class="qmeta">Вопрос ${state.pos + 1} из ${state.visible.length}</p>
       <h2 class="qtext">${esc(item.q)}</h2>
       <div class="opts">${optsHtml}</div>
-      ${fb}
-      <div class="cta">${cta}</div>
     </section>`;
-
-  updateHud();
 }
 
-function renderSummary(){
-  const total = state.visible.length;
-  const answered = Object.keys(state.checked).length;
-  let score = 0;
-  const perBlock = {};
-  state.visible.forEach(qi => {
-    const item = QUESTIONS[qi];
-    const ok = state.checked[qi] && state.answers[qi] === item.correct;
-    if (!perBlock[item.block]) perBlock[item.block] = {ok:0, total:0};
-    perBlock[item.block].total++;
-    if (ok){ score++; perBlock[item.block].ok++; }
+function firstSentence(s){
+  const t = String(s || "").trim();
+  const m = t.match(/^.*?[.!?](?:\s|$)/);
+  let r = m ? m[0].trim() : t;
+  if (r.length > 200) r = r.slice(0, 200).replace(/\s+\S*$/, "") + "…";
+  return r;
+}
+
+function renderResult(){
+  const items = state.visible.map((qi, i) => {
+    const it = QUESTIONS[qi];
+    const a = state.answers[qi];
+    return { qi, i, it, a, ok: a !== undefined && a === it.correct };
   });
-  state.wrong = state.visible.filter(qi => !state.checked[qi] || state.answers[qi] !== QUESTIONS[qi].correct);
+  const total = items.length;
+  const score = items.filter(x => x.ok).length;
+  const answered = items.filter(x => x.a !== undefined).length;
+
+  const perBlock = {};
+  items.forEach(x => {
+    const id = x.it.block;
+    if (!perBlock[id]) perBlock[id] = {ok: 0, total: 0};
+    perBlock[id].total++;
+    if (x.ok) perBlock[id].ok++;
+  });
+  const bd = BLOCKS.filter(b => b.id !== "all" && perBlock[b.id]).map(b => {
+    const v = perBlock[b.id];
+    const cls = v.ok === v.total ? "bd-ok" : (v.ok / v.total >= 0.6 ? "bd-mid" : "bd-low");
+    return `<div><span>${b.label}</span><b class="${cls}">${v.ok}/${v.total}</b></div>`;
+  }).join("");
 
   const pct = total ? score / total : 0;
   const cls = pct < 0.6 ? "low" : (pct < 0.85 ? "mid" : "");
-  const bd = Object.entries(perBlock).map(([id, v]) => {
-    const name = (BLOCKS.find(b => b.id === id) || {}).label || id;
-    const color = v.ok === v.total ? "var(--green)" : (v.ok / v.total >= 0.6 ? "var(--amber)" : "var(--red)");
-    return `<div>${name}: <b style="color:${color}">${v.ok}/${v.total}</b></div>`;
-  }).join("");
-
   let verdict;
-  if (score === total) verdict = "Идеально. Глава освоена — можно идти на контрольную.";
-  else if (pct >= 0.85) verdict = "Тема в целом усвоена. Просмотрите ошибки и повторите их.";
-  else if (pct >= 0.6) verdict = "База есть, но часть тем плавает. Откройте ошибки и прочитайте разборы.";
-  else verdict = "Пока мало. Пройдите ошибки: под каждым вопросом объяснено, почему ваш вариант неверный.";
+  if (score === total) verdict = "Все ответы верные.";
+  else if (pct >= 0.85) verdict = "Тема усвоена. В разборе видно, что стоит повторить.";
+  else if (pct >= 0.6) verdict = "Основа есть, часть ответов мимо. Смотрите разбор.";
+  else verdict = "Много ошибок. Разбор показывает, где расхождение с главой.";
+
+  const rows = items.map(x => {
+    let detail = "";
+    if (!x.ok){
+      const your = x.a === undefined ? "нет ответа" : `«${esc(x.it.options[x.a])}»`;
+      detail = `<div class="rev-detail">
+        <p class="rev-ans">Ваш ответ: <span class="wrong">${your}</span></p>
+        <p class="rev-ans">Правильный: <span class="right">«${esc(x.it.options[x.it.correct])}»</span></p>
+        <p class="rev-why">${esc(firstSentence(x.it.explain))}</p>
+      </div>`;
+    }
+    return `<li class="rev-item ${x.ok ? "ok" : "bad"}" data-ok="${x.ok ? 1 : 0}">
+      <div class="rev-row">
+        <span class="rev-num">${x.i + 1}</span>
+        <p class="rev-q">${esc(x.it.q)}</p>
+        <span class="rev-mark">${x.ok ? "верно" : "неверно"}</span>
+      </div>${detail}</li>`;
+  }).join("");
 
   viewEl.innerHTML = `
     <section class="summary ${cls}">
-      <div class="big">${score} из ${total}</div>
-      <div class="of">правильных ответов · отвечено ${answered} из ${total}</div>
+      <p class="big">${score} из ${total}</p>
+      <p class="of">правильных ответов</p>
+      ${answered < total ? `<p class="of">без ответа: ${total - answered}</p>` : ""}
       <div class="breakdown">${bd}</div>
       <p class="verdict">${verdict}</p>
-      <button type="button" class="primary" id="againBtn">Пройти заново</button>
-      ${state.wrong.length ? `<button type="button" class="ghost" id="retryBtn">Только ошибки (${state.wrong.length})</button>` : ""}
-      <button type="button" class="ghost" id="gridBtn2">К вопросам</button>
+      <div class="summary-actions">
+        <button type="button" class="primary" id="againBtn">Пройти заново</button>
+        <button type="button" class="ghost" id="themeBtn">Выбрать другую тему</button>
+      </div>
+    </section>
+    <section class="review">
+      <h2 class="review-title">Разбор ответов</h2>
+      <ol class="review-list">${rows}</ol>
     </section>`;
-
-  updateHud();
 }
 
-function go(delta){
-  const next = state.pos + delta;
-  if (next < 0 || next >= state.visible.length) return;
-  state.pos = next;
+/* ---------- переходы ---------- */
+function startRound(){
+  state.screen = "quiz";
+  state.finished = false;
+  state.pos = 0;
+  state.answers = {};
+  state.locked = {};
+  state.visible = qsFor(state.block);
+  state.order = makeOrder(state.visible);
+  clearSaved();
+  save();
+  buildFilters();
   render();
-  window.scrollTo({top:0, behavior:"smooth"});
+  window.scrollTo(0, 0);
+}
+
+function toStart(){
+  state.screen = "start";
+  state.finished = false;
+  state.pos = 0;
+  state.answers = {};
+  state.locked = {};
+  state.order = {};
+  state.visible = qsFor(state.block);
+  clearSaved();
+  buildFilters();
+  render();
+  window.scrollTo(0, 0);
+}
+
+function setBlock(id){
+  if (!BLOCKS.some(b => b.id === id)) return;
+  state.block = id;
+  state.screen = "start";
+  state.finished = false;
+  state.pos = 0;
+  state.answers = {};
+  state.locked = {};
+  state.order = {};
+  state.visible = qsFor(id);
+  clearSaved();
+  buildFilters();
+  render();
+  window.scrollTo(0, 0);
+}
+
+function lockCurrent(){
+  const qi = state.visible[state.pos];
+  if (qi !== undefined && state.answers[qi] !== undefined) state.locked[qi] = true;
 }
 
 function choose(oi){
+  if (state.screen !== "quiz") return;
   const qi = state.visible[state.pos];
-  if (state.checked[qi]) return;
+  if (qi === undefined || state.locked[qi]) return;
   state.answers[qi] = oi;
-  render();
+  save();
+  renderQuiz();
+  updateNav();
 }
 
-function answer(){
+function advance(){
+  if (state.screen !== "quiz") return;
   const qi = state.visible[state.pos];
-  if (state.checked[qi] || state.answers[qi] === undefined) return;
-  state.checked[qi] = true;
+  if (state.answers[qi] === undefined) return;
+  lockCurrent();
+  if (state.pos >= state.visible.length - 1){ finish(); return; }
+  state.pos++;
+  save();
   render();
-  const fb = viewEl.querySelector(".fb");
-  if (fb) fb.scrollIntoView({block:"nearest", behavior:"smooth"});
+  window.scrollTo(0, 0);
 }
 
-function next(){
-  const qi = state.visible[state.pos];
-  if (!state.checked[qi]){
-    if (state.pos === state.visible.length - 1){ finish(); return; }
-    go(1); return;
-  }
-  if (state.pos === state.visible.length - 1){ finish(); return; }
-  go(1);
+function back(){
+  if (state.screen !== "quiz" || state.pos === 0) return;
+  lockCurrent();
+  state.pos--;
+  save();
+  render();
+  window.scrollTo(0, 0);
 }
 
 function finish(){
+  if (state.screen !== "quiz") return;
+  lockCurrent();
+  state.screen = "result";
   state.finished = true;
+  save();
+  closeGrid();
   render();
-  window.scrollTo({top:0, behavior:"smooth"});
+  window.scrollTo(0, 0);
+}
+
+function goTo(i){
+  if (i === state.pos){ closeGrid(); return; }
+  lockCurrent();
+  state.pos = i;
+  state.screen = "quiz";
+  save();
+  closeGrid();
+  render();
+  window.scrollTo(0, 0);
 }
 
 function openGrid(){
-  const total = state.visible.length;
   gridEl.innerHTML = state.visible.map((qi, i) => {
     let cls = "gcell";
-    if (state.checked[qi]) cls += state.answers[qi] === QUESTIONS[qi].correct ? " ok" : " bad";
-    if (i === state.pos && !state.finished) cls += " cur";
+    if (state.answers[qi] !== undefined) cls += " answered";
+    if (i === state.pos && state.screen === "quiz") cls += " cur";
     return `<button type="button" class="${cls}" data-pos="${i}">${i + 1}</button>`;
   }).join("");
+  sheetFinish.hidden = state.screen !== "quiz";
   sheet.classList.add("open");
 }
 
@@ -1593,72 +1749,64 @@ function closeGrid(){ sheet.classList.remove("open"); }
 filtersEl.addEventListener("click", e => {
   const btn = e.target.closest(".fbtn");
   if (!btn) return;
-  state.block = btn.dataset.block;
-  startRound();
+  setBlock(btn.dataset.block);
 });
 
 viewEl.addEventListener("click", e => {
   const opt = e.target.closest("label.opt");
-  if (opt && !opt.classList.contains("opt-ok") && !opt.classList.contains("opt-bad")){
-    choose(Number(opt.dataset.oi));
-    return;
-  }
-  if (e.target.id === "answerBtn") answer();
-  if (e.target.id === "goNext") next();
-  if (e.target.id === "againBtn") startRound();
-  if (e.target.id === "gridBtn2") openGrid();
-  if (e.target.id === "retryBtn"){
-    const wrong = state.wrong.slice();
-    state.visible = wrong;
-    state.pos = 0;
-    state.order = {};
-    state.answers = {};
-    state.checked = {};
-    state.finished = false;
-    state.wrong = [];
-    state.visible.forEach(qi => {
-      state.order[qi] = shuffle(QUESTIONS[qi].options.map((text, oi) => ({text, oi})));
-    });
-    buildFilters();
-    render();
-    window.scrollTo({top:0, behavior:"smooth"});
-  }
+  if (opt){ choose(Number(opt.dataset.oi)); return; }
+  const id = e.target.id;
+  if (id === "startBtn" || id === "againBtn") startRound();
+  if (id === "themeBtn") toStart();
 });
 
-prevBtn.addEventListener("click", () => go(-1));
-nextBtn.addEventListener("click", () => {
-  if (state.finished){ startRound(); return; }
-  next();
-});
+prevBtn.addEventListener("click", back);
+nextBtn.addEventListener("click", advance);
 gridBtn.addEventListener("click", openGrid);
 document.getElementById("sheetClose").addEventListener("click", closeGrid);
 document.getElementById("backdrop").addEventListener("click", closeGrid);
+sheetFinish.addEventListener("click", finish);
 gridEl.addEventListener("click", e => {
   const cell = e.target.closest(".gcell");
   if (!cell) return;
-  state.pos = Number(cell.dataset.pos);
-  state.finished = false;
-  closeGrid();
-  render();
-  window.scrollTo({top:0, behavior:"smooth"});
+  goTo(Number(cell.dataset.pos));
 });
 
 document.addEventListener("keydown", e => {
-  if (e.key === "ArrowLeft") go(-1);
-  if (e.key === "ArrowRight") next();
-  if (e.key === "Escape") closeGrid();
-  if (e.key >= "1" && e.key <= "4" && !state.finished){
+  if (e.key === "Escape"){ closeGrid(); return; }
+  if (state.screen !== "quiz") return;
+  if (e.key === "ArrowLeft") back();
+  if (e.key === "ArrowRight") advance();
+  if (e.key >= "1" && e.key <= "4"){
     const list = viewEl.querySelectorAll("label.opt");
     const el = list[Number(e.key) - 1];
     if (el) choose(Number(el.dataset.oi));
   }
   if (e.key === "Enter"){
-    const qi = state.visible[state.pos];
-    if (!state.finished && !state.checked[qi]) answer();
+    const t = e.target;
+    const onButton = t && typeof t.closest === "function" && t.closest("button");
+    if (!onButton) advance();
   }
 });
 
-startRound();
+function init(){
+  const restored = restore();
+  if (!restored){
+    state.screen = "start";
+    state.block = "all";
+    state.visible = qsFor("all");
+    state.finished = false;
+    state.pos = 0;
+    state.answers = {};
+    state.locked = {};
+    state.order = {};
+  }
+  if (!state.visible.length) state.visible = qsFor(state.block);
+  buildFilters();
+  render();
+}
+
+init();
 </script>
 </body>
 </html>
