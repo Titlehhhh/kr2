@@ -1593,15 +1593,12 @@ function renderResult(){
   else verdict = "Много ошибок. Разбор показывает, где расхождение с главой.";
 
   const rows = items.map(x => {
-    let detail = "";
-    if (!x.ok){
-      const your = x.a === undefined ? "нет ответа" : `«${esc(x.it.options[x.a])}»`;
-      detail = `<div class="rev-detail">
-        <p class="rev-ans">Ваш ответ: <span class="wrong">${your}</span></p>
-        <p class="rev-ans">Правильный: <span class="right">«${esc(x.it.options[x.it.correct])}»</span></p>
-        <p class="rev-why">${esc(firstSentence(x.it.explain))}</p>
-      </div>`;
-    }
+    const your = x.a === undefined ? "нет ответа" : `«${esc(x.it.options[x.a])}»`;
+    const detail = `<div class="rev-detail">
+      <p class="rev-ans">Ваш ответ: <span class="${x.ok ? "right" : "wrong"}">${your}</span></p>
+      ${x.ok ? "" : `<p class="rev-ans">Правильный: <span class="right">«${esc(x.it.options[x.it.correct])}»</span></p>`}
+      <p class="rev-why">Почему это верно: ${esc(x.it.explain)}</p>
+    </div>`;
     return `<li class="rev-item ${x.ok ? "ok" : "bad"}" data-ok="${x.ok ? 1 : 0}">
       <div class="rev-row">
         <span class="rev-num">${x.i + 1}</span>
