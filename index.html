@@ -1,157 +1,221 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Контрольная №2 — Глава 5. Познание себя и других</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1113">
+<title>КР2 · Глава 5</title>
 <style>
   :root{
-    --bg:#0f1113;
-    --card:#181b1f;
-    --card2:#1f2328;
-    --line:#2c3238;
-    --text:#e9ecef;
-    --muted:#9aa3ad;
-    --green:#3ddc74;
-    --red:#ff5a5f;
+    --bg:#0f1113; --card:#181b1f; --card2:#1f2328; --line:#2c3238;
+    --text:#e9ecef; --muted:#9aa3ad; --green:#3ddc74; --red:#ff5a5f; --amber:#ffc84a;
     --accent:#f2f2f2;
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
   body{
-    background:var(--bg);color:var(--text);
+    background:var(--bg); color:var(--text);
     font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    -webkit-font-smoothing:antialiased;
-    -webkit-text-size-adjust:100%;
-    text-size-adjust:100%;
+    -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;
   }
-  .wrap{max-width:900px;margin:0 auto;padding:32px 20px 90px}
-  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-  h1{font-size:26px;line-height:1.25;margin:0 0 10px;font-weight:700}
-  .lead{color:var(--muted);font-size:15px;margin:0}
-  .lead b{color:#cfd6dd;font-weight:600}
+  .app{max-width:760px;margin:0 auto;padding:12px 14px calc(88px + env(safe-area-inset-bottom))}
 
-  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+  /* ---------- шапка ---------- */
+  .head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .head h1{font-size:16.5px;line-height:1.3;margin:0;font-weight:700}
+  .head .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .badge{
+    flex:0 0 auto;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:var(--card);
+  }
+
+  /* ---------- фильтры ---------- */
+  .filters{
+    display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin:0 -16px 8px;padding-left:16px;padding-right:16px;
+    scrollbar-width:none;
+  }
+  .filters::-webkit-scrollbar{display:none}
   .fbtn{
-    font:inherit;font-size:13px;padding:7px 13px;border-radius:999px;cursor:pointer;
-    width:auto;max-width:100%;
+    flex:0 0 auto;font:inherit;font-size:12.5px;padding:7px 12px;border-radius:999px;cursor:pointer;
     border:1px solid var(--line);background:var(--card);color:var(--muted);
-    transition:border-color .15s,color .15s,background .15s;
+    transition:border-color .15s,color .15s,background .15s;white-space:nowrap;
   }
-  .fbtn:hover{border-color:#4a525b;color:var(--text)}
   .fbtn.active{border-color:var(--accent);color:#0d0f11;background:var(--accent);font-weight:600}
-  .fbtn .cnt{opacity:.65;font-weight:400;margin-left:4px}
+  .fbtn .cnt{opacity:.6;font-weight:400;margin-left:4px}
 
-  .bar{
-    position:sticky;top:0;z-index:10;background:rgba(15,17,19,.93);
-    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
-    padding:10px 0;margin:20px 0 24px;display:flex;gap:14px;align-items:center;
-    font-size:13px;color:var(--muted)
-  }
-  .progress{flex:1;height:6px;background:var(--card2);border-radius:999px;overflow:hidden}
-  .progress > i{display:block;height:100%;width:0;background:var(--green);transition:width .25s ease}
+  /* ---------- HUD ---------- */
+  .hud{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);margin:6px 0 12px}
+  .hud .bar{flex:1;height:4px;background:var(--card2);border-radius:999px;overflow:hidden}
+  .hud .bar > i{display:block;height:100%;width:0;background:var(--green);transition:width .25s}
 
-  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
-  .q.correct{border-color:rgba(61,220,116,.45)}
-  .q.wrong{border-color:rgba(255,90,95,.45)}
-  .qhead{display:flex;gap:10px;align-items:baseline}
-  .qnum{font-weight:700;font-size:15px;color:#fff;white-space:nowrap}
-  .qtext{font-weight:600;font-size:16px;margin:0 0 14px;overflow-wrap:anywhere}
-  .topic{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px}
+  /* ---------- карточка вопроса ---------- */
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
+  .topic{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin:0 0 6px}
+  .qtext{font-size:16.5px;line-height:1.42;font-weight:600;margin:0 0 13px;overflow-wrap:anywhere}
 
   label.opt{
-    display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border-radius:10px;
-    cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s;
-    margin-bottom:6px;color:var(--text);
+    display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:11px;cursor:pointer;
+    border:1px solid transparent;background:var(--card2);margin-bottom:7px;min-height:42px;
+    transition:border-color .15s,background .15s;
   }
-  label.opt:hover{background:var(--card2)}
+  label.opt:active{background:#262b31}
   label.opt input{position:absolute;opacity:0;pointer-events:none}
-  .dot{flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:2px solid #59616b;margin-top:2px;position:relative;transition:border-color .15s}
+  .dot{
+    flex:0 0 19px;width:19px;height:19px;border-radius:50%;border:2px solid #59616b;margin-top:1px;
+    position:relative;transition:border-color .15s;
+  }
   label.opt input:checked + .dot{border-color:var(--accent)}
   label.opt input:checked + .dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
-  label.opt.picked{background:#22262b}
+  label.opt.sel{border-color:#4a525b;background:#22262b}
+  .txt{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14.5px;line-height:1.45}
+  .mark{font-size:12px;font-weight:700;white-space:nowrap;align-self:center}
   .locked label.opt{cursor:default}
-  .locked label.opt:hover{background:transparent}
-  .locked label.opt.picked:hover{background:#22262b}
   .opt-ok{background:rgba(61,220,116,.10)!important;border-color:rgba(61,220,116,.55)!important}
   .opt-ok .dot{border-color:var(--green)!important}
   .opt-ok .dot::after{background:var(--green)!important}
+  .opt-ok .mark{color:var(--green)}
   .opt-bad{background:rgba(255,90,95,.10)!important;border-color:rgba(255,90,95,.55)!important}
   .opt-bad .dot{border-color:var(--red)!important}
   .opt-bad .dot::after{background:var(--red)!important}
-  .opt .mark{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap}
-  label.opt .txt{min-width:0;overflow-wrap:anywhere}
-  .opt-ok .mark{color:var(--green)}
   .opt-bad .mark{color:var(--red)}
 
-  .fb{display:none;margin-top:12px;padding:13px 14px;border-radius:10px;font-size:14.5px;line-height:1.55}
+  .fb{display:none;margin-top:11px;padding:13px 14px;border-radius:12px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
   .fb.show{display:block}
   .fb .verdict{font-weight:700;margin-bottom:6px;display:block}
   .fb.ok{background:rgba(61,220,116,.07);border:1px solid rgba(61,220,116,.25)}
   .fb.ok .verdict{color:var(--green)}
   .fb.bad{background:rgba(255,90,95,.07);border:1px solid rgba(255,90,95,.25)}
   .fb.bad .verdict{color:var(--red)}
-  .fb ul{margin:8px 0 0;padding-left:20px;color:var(--muted)}
-  .fb li{margin-bottom:4px}
+  .fb ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+  .fb li{margin-bottom:5px}
 
-  .actions{display:flex;flex-direction:column;gap:10px;margin-top:26px}
-  button{width:100%;border-radius:999px;padding:15px 18px;font-size:15.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:transform .08s,background .15s,opacity .15s}
-  button:active{transform:scale(.995)}
-  .primary{background:var(--accent);color:#0d0f11;border:none}
-  .primary:hover{background:#fff}
-  .primary[disabled]{opacity:.45;cursor:default}
-  .ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
-  .ghost:hover{border-color:#4a525b}
-  .hidden{display:none}
+  button{font-family:inherit;cursor:pointer;border:none;transition:transform .07s,background .15s,opacity .15s}
+  button:active{transform:scale(.99)}
+  .primary{background:var(--accent);color:#0d0f11;border-radius:999px;padding:14px 18px;font-size:15.5px;font-weight:600}
+  .primary:disabled{opacity:.35;cursor:default}
+  .ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:14px 18px;font-size:15px}
+  .cta{margin-top:12px}
+  .cta .primary{width:100%}
 
-  .result{display:none;text-align:center;margin-top:18px;font-size:18px;font-weight:700}
-  .result.show{display:block}
-  .result .score{color:var(--green)}
-  .result.mid .score{color:#ffc84a}
-  .result.low .score{color:var(--red)}
-  .result .breakdown{font-weight:400;font-size:13px;color:var(--muted);margin-top:10px;line-height:1.7;overflow-wrap:anywhere}
-  .result small{display:block;font-weight:400;font-size:13.5px;color:var(--muted);margin-top:8px}
-  @media (max-width:420px){
-    .wrap{padding:22px 14px 70px}
-    h1{font-size:22px}
-    .lead{font-size:14px}
-    .q{padding:15px 14px;border-radius:12px}
-    .qhead{flex-wrap:wrap;gap:4px 8px}
-    .bar{font-size:12.5px;gap:10px}
-    .fb{font-size:14px;padding:12px}
-    .opt .mark{font-size:12px}
-    button{font-size:15px;padding:14px 16px}
+  /* ---------- нижняя панель ---------- */
+  .bottom{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(15,17,19,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  }
+  .bottom-in{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}
+  .nav-back{
+    width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:var(--card2);color:var(--text);
+    border:1px solid var(--line);font-size:18px;line-height:1;
+  }
+  .nav-grid{
+    flex:1;height:48px;border-radius:999px;background:var(--card2);color:var(--text);
+    border:1px solid var(--line);font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px
+  }
+  .nav-grid b{font-weight:600}
+  .nav-next{
+    flex:1.15;height:48px;border-radius:999px;background:var(--accent);color:#0d0f11;font-size:15px;font-weight:600;
+  }
+  .nav-next:disabled{opacity:.35}
+
+  /* ---------- лист вопросов ---------- */
+  .sheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center}
+  .sheet.open{display:flex}
+  .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.74)}
+  .sheet-in{
+    position:relative;background:var(--card);width:100%;max-width:760px;height:100%;max-height:100%;overflow:auto;
+    border-radius:0;border:1px solid var(--line);padding:0 16px calc(26px + env(safe-area-inset-bottom));
+    animation:up .18s ease-out;
+  }
+  @keyframes up{from{transform:translateY(12px)}to{transform:none}}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;background:var(--card);padding:14px 0 8px;margin-bottom:0}
+  .sheet-head b{font-size:16px}
+  .sheet-close{background:var(--card2);border:1px solid var(--line);color:var(--text);width:36px;height:36px;border-radius:50%;font-size:16px}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--muted);position:sticky;top:50px;z-index:2;background:var(--card);padding:2px 0 10px;margin-bottom:4px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px;padding-bottom:4px}
+  .gcell{
+    height:40px;border-radius:10px;background:var(--card2);border:1px solid var(--line);
+    color:var(--text);font-size:13px;font-weight:600;
+  }
+  .gcell.ok{background:rgba(61,220,116,.16);border-color:rgba(61,220,116,.5);color:var(--green)}
+  .gcell.bad{background:rgba(255,90,95,.16);border-color:rgba(255,90,95,.5);color:var(--red)}
+  .gcell.cur{outline:2px solid var(--accent);outline-offset:1px}
+
+  /* ---------- итог ---------- */
+  .summary{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 18px;text-align:center}
+  .summary .big{font-size:34px;font-weight:800;line-height:1.1;color:var(--green)}
+  .summary.mid .big{color:var(--amber)}
+  .summary.low .big{color:var(--red)}
+  .summary .of{font-size:13px;color:var(--muted);margin-top:4px}
+  .breakdown{font-size:12.5px;color:var(--muted);margin:16px 0;display:grid;gap:3px;overflow-wrap:anywhere}
+  .verdict{font-size:14px;color:var(--text);margin:0 0 18px;line-height:1.5}
+  .summary .primary,.summary .ghost{width:100%;margin-top:10px}
+  .hidden{display:none!important}
+
+
+  @media (max-width:699px){
+    .filters{
+      mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);
+      -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);
+    }
+  }  @media (min-width:700px){
+    .app{padding-top:28px}
+    .head h1{font-size:20px}
+    .filters{flex-wrap:wrap;overflow:visible;margin:0 0 8px;padding:0;mask-image:none;-webkit-mask-image:none}
+    .qcard{padding:24px}
+    .qtext{font-size:19px}
+    .txt{font-size:15.5px}
+    .sheet{align-items:center}
+    .sheet-in{height:auto;border-radius:20px;max-height:80vh;padding:16px 16px 20px}
   }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
 
-  <div class="kicker">Контрольная №2 · подготовка</div>
-  <h1>Глава 5. Проблемы познания себя и других людей в команде и пути их решения</h1>
-  <p class="lead"><b>82 вопроса</b> строго по главе 5. Выберите блок или проходите всё подряд. После проверки под каждым вопросом — разбор: почему правильный вариант правильный и чем именно плох каждый неверный. Неверные вопросы можно повторить отдельно.</p>
+  <div class="head">
+    <div>
+      <h1>Глава 5 · познание себя и других</h1>
+      <div class="sub">Контрольная №2 · подготовка</div>
+    </div>
+    <span class="badge">кр2</span>
+  </div>
 
   <div class="filters" id="filters"></div>
 
-  <div class="bar">
-    <span id="answered">Отвечено: 0 / 0</span>
-    <div class="progress"><i id="prog"></i></div>
+  <div class="hud">
+    <span id="hudText">Вопрос 1 / 82</span>
+    <div class="bar"><i id="hudBar"></i></div>
   </div>
 
-  <form id="quiz" autocomplete="off"></form>
+  <div id="view"></div>
+</div>
 
-  <div class="actions">
-    <button type="button" class="primary" id="check">Проверить ответы</button>
-    <button type="button" class="ghost hidden" id="retryWrong">Повторить только ошибки</button>
-    <button type="button" class="ghost hidden" id="again">Пройти заново</button>
+<div class="bottom">
+  <div class="bottom-in">
+    <button type="button" class="nav-back" id="prevBtn" aria-label="Назад">←</button>
+    <button type="button" class="nav-grid" id="gridBtn">Вопросы <b id="gridCount">0/82</b></button>
+    <button type="button" class="nav-next" id="nextBtn">Далее →</button>
   </div>
+</div>
 
-  <div class="result" id="result">
-    <span class="score" id="score"></span>
-    <div class="breakdown" id="breakdown"></div>
-    <small id="verdict"></small>
+<div class="sheet" id="sheet">
+  <div class="backdrop" id="backdrop"></div>
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <b>Вопросы</b>
+      <button type="button" class="sheet-close" id="sheetClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="legend">
+      <span><i style="background:rgba(61,220,116,.5)"></i>верно</span>
+      <span><i style="background:rgba(255,90,95,.5)"></i>ошибка</span>
+      <span><i style="background:#2c3238"></i>без ответа</span>
+    </div>
+    <div class="grid" id="grid"></div>
   </div>
-
 </div>
 
 <script>
@@ -191,7 +255,7 @@ const QUESTIONS = [
   q:"Какая зона схемы Джохарри названа в главе наиболее проблемной для самопознания?",
   options:["Слепое пятно","Открытая зона (Арена)","Скрытая зона (Фасад)","Неизвестное"],
   correct:0,
-  explain:"Именно слепое пятно: эти качества есть, они влияют на поведение и отношения, но человек их не видит, а значит не может с ними работать. Глава прямо называет слепое пятно наиболее проблемной зоной самопознания (стр. 1330); остальные зоны так не характеризуются.",
+  explain:"Именно слепое пятно: эти качества есть, они влияют на поведение и отношения, но человек их не видит, а значит не может с ними работать. Глава прямо называет слепое пятно наиболее проблемной зоной самопознания; остальные зоны так не характеризуются.",
   why:["Арена — то, что известно обеим сторонам.",
        "Фасад — сознательное сокрытие, а не неосознавание.",
        "«Неизвестное» — зона, неизвестная никому."]
@@ -216,7 +280,7 @@ const QUESTIONS = [
     "Потому что самооценка всегда завышена"],
   correct:0,
   explain:"Проблема не в обмане и не в чужих секретах, а в устройстве психики: существует область неосознаваемого. Убедиться в иллюзорности «я знаю о себе всё» можно, сравнив свой образ с тем, как видят тебя другие.",
-  why:["Глава не связывает иллюзию с намеренным обманом: причина — неосознаваемая часть психики (стр. 1317); самообман как механизм в главе не рассматривается.",
+  why:["Глава не связывает иллюзию с намеренным обманом: причина — неосознаваемая часть психики; самообман как механизм в главе не рассматривается.",
        "Окружающие как раз могут сказать правду; дело в том, что человек её не видит сам.",
        "Завышенная самооценка — не обязательное условие: иллюзия полноты знания возможна при любой самооценке."]
 },
@@ -243,7 +307,7 @@ const QUESTIONS = [
     "Это избавляет от необходимости договариваться с коллегами",
     "Это гарантирует повышение по службе"],
   correct:0,
-  explain:"Глава начинается с вопроса, почему даже опытные специалисты неверно оценивают своё влияние на команду. Ответ — в слепой зоне: свои проявления незаметны, а со стороны видны. Обратная связь делает неосознаваемые проявления видимыми — без неё человек неверно оценивает своё влияние на команду (стр. 1315, 1331).",
+  explain:"Глава начинается с вопроса, почему даже опытные специалисты неверно оценивают своё влияние на команду. Ответ — в слепой зоне: свои проявления незаметны, а со стороны видны. Обратная связь делает неосознаваемые проявления видимыми — без неё человек неверно оценивает своё влияние на команду.",
   why:["Осознание слепой зоны не даёт правоты — наоборот, снижает категоричность.",
        "Договариваться всё равно нужно: осознанность помогает, но не отменяет договорённости.",
        "Карьерный эффект возможен как следствие, но это не причина из главы."]
@@ -427,7 +491,7 @@ const QUESTIONS = [
   explain:"Первый плюс — частичное эмоциональное облегчение для говорящего, второй — позитивная обратная связь («Ты самый нежный», «Какая ты заботливая») может радовать, повышать самооценку и поддерживать. Но при негативе минусы перевешивают.",
   why:["Наоборот: Ты-высказывания часто ведут к эскалации конфликта.",
        "Негативное Ты-высказывание скорее воспринимается как нападение.",
-       "В главе этот пункт не назван среди плюсов: плюсы — частичное облегчение (стр. 1367) и радость от комплимента (стр. 1368)."]
+       "В главе этот пункт не назван среди плюсов: плюсы — частичное облегчение и радость от комплимента."]
 },
 {
   block:"feedback", topic:"Обратная связь · механизм защиты",
@@ -547,7 +611,7 @@ const QUESTIONS = [
     "Отказ от обратной связи, пока отношения не станут идеальными"],
   correct:0,
   explain:"А. Иванов и С. Шедина предлагают начинать с диагностики своей «внутренней системы»: чего я хочу, что для меня важно, какая потребность не реализована. Поняв истинную потребность (в уважении, предсказуемости, поддержке), легче подобрать слова, которые не ранят, а проясняют ситуацию.",
-  why:["Глава предлагает начинать с осознания своей потребности, а не с заранее заготовленных формулировок (стр. 1384).",
+  why:["Глава предлагает начинать с осознания своей потребности, а не с заранее заготовленных формулировок.",
        "Ожидание «сам догадается» — позиция «вы должны меня понимать», препятствующая пониманию.",
        "Отказ от обратной связи противоречит главе: она важна и осваивается тренировкой."]
 },
@@ -575,7 +639,7 @@ const QUESTIONS = [
     "Обратную связь лучше не давать вовсе"],
   correct:0,
   explain:"Сравнение количества плюсов и минусов однозначно показывает: Я-высказывания — более психологически грамотный и эффективный способ подачи обратной связи, чем Ты-высказывания.",
-  why:["Привычность — не критерий эффективности. Минус Я-высказываний в том, что они не являются культурной нормой в России (стр. 1382), но по соотношению плюсов и минусов они эффективнее (стр. 1383).",
+  why:["Привычность — не критерий эффективности. Минус Я-высказываний в том, что они не являются культурной нормой в России, но по соотношению плюсов и минусов они эффективнее.",
        "Разница существенная: у Я-высказываний один минус и много плюсов.",
        "Отказ противоречит главе."]
 },
@@ -592,7 +656,7 @@ const QUESTIONS = [
   correct:0,
   explain:"Ключевые слова определения: процесс, взаимодействие, отношения, обмен, информация. Информация понимается широко — это и мысли, и чувства, и переживания, настроение, желания, цели, опыт.",
   why:["Сводить общение к знаниям — значит терять эмоциональную информацию.",
-       "Односторонняя передача — это передача сообщения, а не взаимодействие, в ходе которого возникают и проявляются отношения (стр. 1392).",
+       "Односторонняя передача — это передача сообщения, а не взаимодействие, в ходе которого возникают и проявляются отношения.",
        "Физическое присутствие рядом — ещё не общение."]
 },
 {
@@ -805,7 +869,7 @@ const QUESTIONS = [
   explain:"Если человек не испытывает ЭО, это может быть связано с сильной зависимостью от отношений: он не до конца почувствовал себя отдельно от родителей или сейчас с кем-то сильно сблизился. Но это не значит, что душевное единство будет всегда.",
   why:["Полное взаимопонимание невозможно.",
        "Решить проблему ЭО нельзя — можно переживать.",
-       "Отсутствие общения скорее усиливает ощущение изоляции."]
+       "Отсутствие общения — не то же самое, что ЭО: ЭО сохраняется и при активном общении."]
 },
 {
   block:"exist", topic:"ЭО · бегство",
@@ -889,7 +953,7 @@ const QUESTIONS = [
   explain:"Кризис ЭО — обострённое переживание одиночества. Именно в психотерапевтических диалогах с людьми, переживающими такой кризис, были открыты тяжёлые чувства, сопровождающие осознание ЭО.",
   why:["Избавление невозможно.",
        "Это не диагноз, а экзистенциальное переживание.",
-       "Кризис не привязан к подростковому возрасту: осознание ЭО возможно в разном возрасте, но не ранее 11–12 лет (стр. 1424)."]
+       "Кризис не привязан к подростковому возрасту: осознание ЭО возможно в разном возрасте, но не ранее 11–12 лет."]
 },
 {
   block:"exist", topic:"ЭО · проживание",
@@ -1042,7 +1106,7 @@ const QUESTIONS = [
   correct:0,
   explain:"В компаниях нередко встречаются руководители и сотрудники, которые до сих пор проживают подростковый кризис, демонстрируя контрзависимость или обидчивость. Это мешает зрелому партнёрству.",
   why:["Эмпатия — не признак незавершённого кризиса.",
-       "Наставничество не связан с этим.",
+       "Наставничество не связано с этим.",
        "Договорённости — наоборот, признак зрелости."]
 },
 {
@@ -1260,7 +1324,7 @@ const QUESTIONS = [
     "Потому что самопознание автоматически избавляет от экзистенциального одиночества",
     "Потому что иначе человек не сможет работать в команде"],
   correct:0,
-  explain:"Итог главы: путь к подлинному взаимопониманию в команде лежит через осознание своих «слепых пятен», развитие эмпатии и ответственное отношение к самопознанию. Встреча с другим зависит от того, подлинны ли обе личности и достигли ли они целостности.",
+  explain:"Итог главы: путь к подлинному взаимопониманию в команде лежит через осознание своих «слепых пятен», развитие навыков эмпатии и ответственное отношение к самопознанию. Встреча с другим зависит от того, подлинны ли обе личности и достигли ли они целостности.",
   why:["Знание себя не даёт правоты.",
        "От ЭО нельзя избавиться; меняется качество общения.",
        "В команде работают и без глубокого самопознания, но качество взаимодействия ниже."]
@@ -1283,62 +1347,61 @@ const QUESTIONS = [
   block:"solitude", topic:"Итог главы · команда",
   q:"Что, по итогу главы, лежит в основе подлинного взаимопонимания в команде?",
   options:[
-    "Осознание своих «слепых пятен», развитие эмпатии и ответственное отношение к самопознанию",
+    "Осознание своих «слепых пятен», развитие навыков эмпатии и ответственное отношение к самопознанию",
     "Полное совпадение ценностей и взглядов всех участников",
     "Отказ от обратной связи, чтобы не портить отношения",
     "Строгая иерархия и контроль руководителя"],
   correct:0,
-  explain:"Путь к подлинному взаимопониманию лежит через осознание своих «слепых пятен», развитие эмпатии и ответственное отношение к самопознанию. Знание основ психологии, понимание себя и других позволяет минимизировать деструктивные формы взаимодействия.",
+  explain:"Путь к подлинному взаимопониманию лежит через осознание своих «слепых пятен», развитие навыков эмпатии и ответственное отношение к самопознанию. Знание основ психологии, понимание себя и других позволяет минимизировать деструктивные формы взаимодействия.",
   why:["Полное совпадение невозможно и не нужно.",
        "Отказ от обратной связи противоречит главе.",
        "Иерархия и контроль не являются основой взаимопонимания."]
 }
 ];
-
 /* ============================ ЛОГИКА ============================ */
 const BLOCKS = [
-  {id:"all", label:"Все темы"},
+  {id:"all", label:"Все"},
   {id:"self", label:"1. Самопознание"},
   {id:"feedback", label:"2. Обратная связь"},
   {id:"comm", label:"3. Общение"},
-  {id:"exist", label:"4. Экзистенц. одиночество"},
-  {id:"meeting", label:"5. Истинная Встреча"},
-  {id:"solitude", label:"6. Уединение и итог"}
+  {id:"exist", label:"4. Одиночество"},
+  {id:"meeting", label:"5. Встреча"},
+  {id:"solitude", label:"6. Уединение"}
 ];
 
-const form = document.getElementById("quiz");
+const viewEl = document.getElementById("view");
 const filtersEl = document.getElementById("filters");
-const answeredEl = document.getElementById("answered");
-const progEl = document.getElementById("prog");
-const checkBtn = document.getElementById("check");
-const retryBtn = document.getElementById("retryWrong");
-const againBtn = document.getElementById("again");
-const resultEl = document.getElementById("result");
-const scoreEl = document.getElementById("score");
-const breakdownEl = document.getElementById("breakdown");
-const verdictEl = document.getElementById("verdict");
+const hudText = document.getElementById("hudText");
+const hudBar = document.getElementById("hudBar");
+const gridCount = document.getElementById("gridCount");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const gridBtn = document.getElementById("gridBtn");
+const sheet = document.getElementById("sheet");
+const gridEl = document.getElementById("grid");
 
-const state = {block:"all", visible:[], order:{}, locked:false, wrong:[]};
+const state = {
+  block: "all",
+  visible: [],
+  pos: 0,
+  order: {},
+  answers: {},
+  checked: {},
+  finished: false,
+  wrong: []
+};
 
-function blockCount(id){
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function countByBlock(id){
   return id === "all" ? QUESTIONS.length : QUESTIONS.filter(q => q.block === id).length;
 }
 
 function buildFilters(){
   filtersEl.innerHTML = BLOCKS.map(b =>
-    `<button type="button" class="fbtn${b.id === state.block ? " active" : ""}" data-block="${b.id}">` +
-    `${b.label}<span class="cnt">${blockCount(b.id)}</span></button>`
+    `<button type="button" class="fbtn${b.id === state.block ? " active" : ""}" data-block="${b.id}">${b.label}<span class="cnt">${countByBlock(b.id)}</span></button>`
   ).join("");
 }
-
-filtersEl.addEventListener("click", (e) => {
-  const btn = e.target.closest(".fbtn");
-  if (!btn) return;
-  state.block = btn.dataset.block;
-  state.wrong = [];
-  buildFilters();
-  startRound();
-});
 
 function shuffle(a){
   for (let i = a.length - 1; i > 0; i--){
@@ -1352,158 +1415,249 @@ function startRound(){
   state.visible = state.block === "all"
     ? QUESTIONS.map((_, i) => i)
     : QUESTIONS.map((q, i) => q.block === state.block ? i : -1).filter(i => i >= 0);
-  state.locked = false;
+  state.pos = 0;
   state.order = {};
-  renderRound();
+  state.answers = {};
+  state.checked = {};
+  state.finished = false;
+  state.wrong = [];
+  state.visible.forEach(qi => {
+    state.order[qi] = shuffle(QUESTIONS[qi].options.map((text, oi) => ({text, oi})));
+  });
+  buildFilters();
+  render();
 }
 
-function renderRound(){
-  form.innerHTML = state.visible.map((qi, pos) => {
-    const item = QUESTIONS[qi];
-    const opts = shuffle(item.options.map((text, oi) => ({text, oi})));
-    state.order[qi] = opts;
-    const optsHtml = opts.map(o =>
-      `<label class="opt" data-q="${qi}">` +
-      `<input type="radio" name="q${qi}" value="${o.oi}">` +
-      `<span class="dot"></span><span class="txt">${esc(o.text)}</span>` +
-      `<span class="mark"></span></label>`
-    ).join("");
-    return `<section class="q" id="q${qi}">` +
-      `<p class="topic">${esc(item.topic)}</p>` +
-      `<div class="qhead"><span class="qnum">${pos + 1}.</span>` +
-      `<p class="qtext">${esc(item.q)}</p></div>` +
-      `<div class="opts">${optsHtml}</div>` +
-      `<div class="fb" id="fb${qi}"></div></section>`;
+function updateHud(){
+  const total = state.visible.length;
+  const pos = Math.min(state.pos + 1, total);
+  hudText.textContent = state.finished ? "Результат" : `Вопрос ${pos} / ${total}`;
+  const answered = Object.keys(state.checked).length;
+  hudBar.style.width = total ? (answered / total * 100) + "%" : "0%";
+  const curQi = state.visible[state.pos];
+  gridCount.textContent = `${answered}/${total}`;
+  prevBtn.disabled = state.finished || state.pos === 0;
+  nextBtn.textContent = state.finished
+    ? "Заново"
+    : (state.pos === total - 1 ? "Результат" : (state.checked[curQi] ? "Далее →" : "Далее →"));
+}
+
+function render(){
+  if (state.finished){ renderSummary(); updateHud(); return; }
+
+  const qi = state.visible[state.pos];
+  const item = QUESTIONS[qi];
+  const opts = state.order[qi];
+  const chosen = state.answers[qi];
+  const isChecked = !!state.checked[qi];
+
+  const optsHtml = opts.map(o => {
+    const cls = ["opt"];
+    if (!isChecked && chosen === o.oi) cls.push("sel");
+    if (isChecked && o.oi === item.correct) cls.push("opt-ok");
+    else if (isChecked && o.oi === chosen) cls.push("opt-bad");
+    const mark = isChecked
+      ? (o.oi === item.correct ? "верно" : (o.oi === chosen ? "ваш ответ" : ""))
+      : "";
+    return `<label class="${cls.join(" ")}" data-oi="${o.oi}">
+      <input type="radio" name="opt" value="${o.oi}" ${chosen === o.oi ? "checked" : ""} ${isChecked ? "disabled" : ""}>
+      <span class="dot"></span>
+      <span class="txt">${esc(o.text)}</span>
+      <span class="mark">${mark}</span>
+    </label>`;
   }).join("");
 
-  checkBtn.disabled = false;
-  checkBtn.classList.remove("hidden");
-  retryBtn.classList.add("hidden");
-  againBtn.classList.add("hidden");
-  resultEl.classList.remove("show", "mid", "low");
-  scoreEl.textContent = "";
-  breakdownEl.innerHTML = "";
-  verdictEl.textContent = "";
-  updateProgress();
-  window.scrollTo({top:0, behavior:"smooth"});
-}
-
-function updateProgress(){
-  let n = 0;
-  state.visible.forEach(qi => {
-    if (form.querySelector(`input[name="q${qi}"]:checked`)) n++;
-  });
-  answeredEl.textContent = `Отвечено: ${n} / ${state.visible.length}`;
-  progEl.style.width = state.visible.length ? (n / state.visible.length * 100) + "%" : "0%";
-}
-
-form.addEventListener("change", (e) => {
-  if (!e.target.matches("input[type=radio]")) return;
-  const qi = e.target.name.slice(1);
-  form.querySelectorAll(`label.opt[data-q="${qi}"]`).forEach(l => l.classList.remove("picked"));
-  e.target.closest("label").classList.add("picked");
-  updateProgress();
-});
-
-function esc(s){
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-function check(){
-  let score = 0;
-  const wrongNow = [];
-  const perBlock = {};
-
-  state.visible.forEach(qi => {
-    const item = QUESTIONS[qi];
-    const sec = document.getElementById("q" + qi);
-    const fb = document.getElementById("fb" + qi);
-    const picked = form.querySelector(`input[name="q${qi}"]:checked`);
-    const chosen = picked ? Number(picked.value) : -1;
+  let fb = "";
+  if (isChecked){
     const ok = chosen === item.correct;
-
-    if (!perBlock[item.block]) perBlock[item.block] = {ok:0, total:0};
-    perBlock[item.block].total++;
-
-    if (ok){ score++; perBlock[item.block].ok++; }
-    else { wrongNow.push(qi); }
-
-    sec.classList.add("locked", ok ? "correct" : "wrong");
-    sec.querySelectorAll("label.opt").forEach(lab => {
-      const oi = Number(lab.querySelector("input").value);
-      lab.classList.remove("picked");
-      const mark = lab.querySelector(".mark");
-      if (oi === item.correct){ lab.classList.add("opt-ok"); mark.textContent = "верно"; }
-      else if (oi === chosen){ lab.classList.add("opt-bad"); mark.textContent = "ваш ответ"; }
-      lab.querySelector("input").disabled = true;
-    });
-
-    let head;
-    if (!picked) head = `<span class="verdict">Без ответа. Правильный ответ: ${esc(item.options[item.correct])}</span>`;
-    else if (ok) head = `<span class="verdict">Верно</span>`;
-    else head = `<span class="verdict">Неверно. Правильный ответ: ${esc(item.options[item.correct])}</span>`;
-
     const why = item.why && item.why.length
       ? `<ul>${item.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "";
-
-    fb.className = "fb show " + (ok ? "ok" : "bad");
-    fb.innerHTML = head + esc(item.explain || "") + why;
-  });
-
-  state.locked = true;
-  state.wrong = wrongNow;
-  const total = state.visible.length;
-
-  checkBtn.disabled = true;
-  checkBtn.classList.add("hidden");
-  againBtn.classList.remove("hidden");
-  if (wrongNow.length){
-    retryBtn.textContent = `Повторить только ошибки (${wrongNow.length})`;
-    retryBtn.classList.remove("hidden");
-  } else {
-    retryBtn.classList.add("hidden");
+    const head = ok
+      ? `<span class="verdict">Верно</span>`
+      : `<span class="verdict">Неверно. Правильный ответ: ${esc(item.options[item.correct])}</span>`;
+    fb = `<div class="fb show ${ok ? "ok" : "bad"}">${head}${esc(item.explain || "")}${why}</div>`;
   }
 
-  resultEl.classList.add("show");
-  resultEl.classList.remove("mid", "low");
-  scoreEl.textContent = `Результат: ${score} из ${total}`;
-  const pct = score / total;
-  if (pct < 0.6) resultEl.classList.add("low");
-  else if (pct < 0.85) resultEl.classList.add("mid");
+  const cta = isChecked
+    ? `<button type="button" class="primary" id="goNext">${state.pos === state.visible.length - 1 ? "Показать результат" : "Далее →"}</button>`
+    : `<button type="button" class="primary" id="answerBtn" ${chosen === undefined ? "disabled" : ""}>Ответить</button>`;
 
+  viewEl.innerHTML = `
+    <section class="qcard${isChecked ? " locked" : ""}" data-qi="${qi}">
+      <p class="topic">${esc(item.topic)}</p>
+      <h2 class="qtext">${esc(item.q)}</h2>
+      <div class="opts">${optsHtml}</div>
+      ${fb}
+      <div class="cta">${cta}</div>
+    </section>`;
+
+  updateHud();
+}
+
+function renderSummary(){
+  const total = state.visible.length;
+  const answered = Object.keys(state.checked).length;
+  let score = 0;
+  const perBlock = {};
+  state.visible.forEach(qi => {
+    const item = QUESTIONS[qi];
+    const ok = state.checked[qi] && state.answers[qi] === item.correct;
+    if (!perBlock[item.block]) perBlock[item.block] = {ok:0, total:0};
+    perBlock[item.block].total++;
+    if (ok){ score++; perBlock[item.block].ok++; }
+  });
+  state.wrong = state.visible.filter(qi => !state.checked[qi] || state.answers[qi] !== QUESTIONS[qi].correct);
+
+  const pct = total ? score / total : 0;
+  const cls = pct < 0.6 ? "low" : (pct < 0.85 ? "mid" : "");
   const bd = Object.entries(perBlock).map(([id, v]) => {
     const name = (BLOCKS.find(b => b.id === id) || {}).label || id;
-    return `${name}: <b style="color:${v.ok === v.total ? "var(--green)" : v.ok / v.total >= 0.6 ? "#ffc84a" : "var(--red)"}">${v.ok}/${v.total}</b>`;
-  }).join(" &nbsp;·&nbsp; ");
-  breakdownEl.innerHTML = bd;
+    const color = v.ok === v.total ? "var(--green)" : (v.ok / v.total >= 0.6 ? "var(--amber)" : "var(--red)");
+    return `<div>${name}: <b style="color:${color}">${v.ok}/${v.total}</b></div>`;
+  }).join("");
 
   let verdict;
   if (score === total) verdict = "Идеально. Глава освоена — можно идти на контрольную.";
-  else if (pct >= 0.85) verdict = "Тема в целом усвоена. Просмотрите разборы по ошибкам и повторите их.";
-  else if (pct >= 0.6) verdict = "База есть, но часть тем «плавает». Читайте разборы: там указано, чем именно плох каждый неверный вариант.";
-  else verdict = "Пока мало. Начните с разборов: под каждым вопросом объяснено, почему ваш вариант неверный. Потом повторите ошибки.";
-  verdictEl.textContent = verdict;
+  else if (pct >= 0.85) verdict = "Тема в целом усвоена. Просмотрите ошибки и повторите их.";
+  else if (pct >= 0.6) verdict = "База есть, но часть тем плавает. Откройте ошибки и прочитайте разборы.";
+  else verdict = "Пока мало. Пройдите ошибки: под каждым вопросом объяснено, почему ваш вариант неверный.";
 
+  viewEl.innerHTML = `
+    <section class="summary ${cls}">
+      <div class="big">${score} из ${total}</div>
+      <div class="of">правильных ответов · отвечено ${answered} из ${total}</div>
+      <div class="breakdown">${bd}</div>
+      <p class="verdict">${verdict}</p>
+      <button type="button" class="primary" id="againBtn">Пройти заново</button>
+      ${state.wrong.length ? `<button type="button" class="ghost" id="retryBtn">Только ошибки (${state.wrong.length})</button>` : ""}
+      <button type="button" class="ghost" id="gridBtn2">К вопросам</button>
+    </section>`;
+
+  updateHud();
+}
+
+function go(delta){
+  const next = state.pos + delta;
+  if (next < 0 || next >= state.visible.length) return;
+  state.pos = next;
+  render();
   window.scrollTo({top:0, behavior:"smooth"});
 }
 
-checkBtn.addEventListener("click", check);
+function choose(oi){
+  const qi = state.visible[state.pos];
+  if (state.checked[qi]) return;
+  state.answers[qi] = oi;
+  render();
+}
 
-retryBtn.addEventListener("click", () => {
-  const wrongSet = new Set(state.wrong);
-  state.visible = QUESTIONS.map((_, i) => wrongSet.has(i) ? i : -1).filter(i => i >= 0);
-  state.locked = false;
-  state.order = {};
-  buildFilters();
-  renderRound();
-});
+function answer(){
+  const qi = state.visible[state.pos];
+  if (state.checked[qi] || state.answers[qi] === undefined) return;
+  state.checked[qi] = true;
+  render();
+  const fb = viewEl.querySelector(".fb");
+  if (fb) fb.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
 
-againBtn.addEventListener("click", () => {
-  buildFilters();
+function next(){
+  const qi = state.visible[state.pos];
+  if (!state.checked[qi]){
+    if (state.pos === state.visible.length - 1){ finish(); return; }
+    go(1); return;
+  }
+  if (state.pos === state.visible.length - 1){ finish(); return; }
+  go(1);
+}
+
+function finish(){
+  state.finished = true;
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function openGrid(){
+  const total = state.visible.length;
+  gridEl.innerHTML = state.visible.map((qi, i) => {
+    let cls = "gcell";
+    if (state.checked[qi]) cls += state.answers[qi] === QUESTIONS[qi].correct ? " ok" : " bad";
+    if (i === state.pos && !state.finished) cls += " cur";
+    return `<button type="button" class="${cls}" data-pos="${i}">${i + 1}</button>`;
+  }).join("");
+  sheet.classList.add("open");
+}
+
+function closeGrid(){ sheet.classList.remove("open"); }
+
+/* ---------- события ---------- */
+filtersEl.addEventListener("click", e => {
+  const btn = e.target.closest(".fbtn");
+  if (!btn) return;
+  state.block = btn.dataset.block;
   startRound();
 });
 
-buildFilters();
+viewEl.addEventListener("click", e => {
+  const opt = e.target.closest("label.opt");
+  if (opt && !opt.classList.contains("opt-ok") && !opt.classList.contains("opt-bad")){
+    choose(Number(opt.dataset.oi));
+    return;
+  }
+  if (e.target.id === "answerBtn") answer();
+  if (e.target.id === "goNext") next();
+  if (e.target.id === "againBtn") startRound();
+  if (e.target.id === "gridBtn2") openGrid();
+  if (e.target.id === "retryBtn"){
+    const wrong = state.wrong.slice();
+    state.visible = wrong;
+    state.pos = 0;
+    state.order = {};
+    state.answers = {};
+    state.checked = {};
+    state.finished = false;
+    state.wrong = [];
+    state.visible.forEach(qi => {
+      state.order[qi] = shuffle(QUESTIONS[qi].options.map((text, oi) => ({text, oi})));
+    });
+    buildFilters();
+    render();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+});
+
+prevBtn.addEventListener("click", () => go(-1));
+nextBtn.addEventListener("click", () => {
+  if (state.finished){ startRound(); return; }
+  next();
+});
+gridBtn.addEventListener("click", openGrid);
+document.getElementById("sheetClose").addEventListener("click", closeGrid);
+document.getElementById("backdrop").addEventListener("click", closeGrid);
+gridEl.addEventListener("click", e => {
+  const cell = e.target.closest(".gcell");
+  if (!cell) return;
+  state.pos = Number(cell.dataset.pos);
+  state.finished = false;
+  closeGrid();
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") go(-1);
+  if (e.key === "ArrowRight") next();
+  if (e.key === "Escape") closeGrid();
+  if (e.key >= "1" && e.key <= "4" && !state.finished){
+    const list = viewEl.querySelectorAll("label.opt");
+    const el = list[Number(e.key) - 1];
+    if (el) choose(Number(el.dataset.oi));
+  }
+  if (e.key === "Enter"){
+    const qi = state.visible[state.pos];
+    if (!state.finished && !state.checked[qi]) answer();
+  }
+});
+
 startRound();
 </script>
 </body>
